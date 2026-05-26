@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./jt list *)",
+      "Bash(./jt update *)",
+      "Bash(./jt stats *)"
+    ]
+  }
+}

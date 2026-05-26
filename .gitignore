@@ -1,0 +1,12 @@
+# Binary
+jt
+
+# Database (contains your real job data — don't commit this)
+jobtracker.db
+*.db
+
+# Mac
+.DS_Store
+
+# Go
+*.test
