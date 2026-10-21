@@ -25,4 +25,5 @@ func init() {
 	rootCmd.AddCommand(updateCmd)
 	rootCmd.AddCommand(statsCmd)
 	rootCmd.AddCommand(searchCmd)
+	rootCmd.AddCommand(fetchCmd)
 }

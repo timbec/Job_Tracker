@@ -5,6 +5,7 @@ go 1.25.3
 require (
 	github.com/mattn/go-sqlite3 v1.14.44
 	github.com/spf13/cobra v1.10.2
+	golang.org/x/net v0.49.0
 )
 
 require (

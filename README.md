@@ -8,7 +8,8 @@ Local CLI tool for tracking job applications. Go + SQLite.
 git clone https://github.com/timbec/jobtracker
 cd jobtracker
 go mod tidy
-go build -o jt .
+
+
 ```
 
 ## Usage
@@ -18,8 +19,12 @@ go build -o jt .
 $ ./jt add
 Title: Software Engineer
 Company: Axios
-Source [Upwork/LinkedIn/Bandana/Direct/Other]: Bandana
+Source [Upwork/LinkedIn/Bandana/Direct/Greenhouse/Lever/Ashby/HN/Other]: Bandana
 URL (optional): https://axios.com/jobs/123
+Location (optional): New York, NY
+Description (optional; finish with a line containing only .):
+Software Engineer posting details...
+.
 Date posted (optional, YYYY-MM-DD): 2026-04-23
 Decision [apply/skip/maybe]: apply
 Reason: Strong media background match
@@ -49,6 +54,22 @@ $ jt stats
 $ jt search "golang"
 ```
 
+**Fetch Greenhouse postings:**
+```
+$ jt fetch
+$ jt fetch --workers 3
+```
+
 ## Config
 
 Set `JOBTRACKER_DB` to use a custom database path (default: `./jobtracker.db`).
+`sources.json` lists Greenhouse boards to fetch and is tracked in the repository.
+Set `JOBTRACKER_SOURCES` to use a different config file (default: `./sources.json`).
+The included slugs were checked against Greenhouse's public jobs API.
+
+```json
+[
+  {"source": "Greenhouse", "slug": "stripe"},
+  {"source": "Greenhouse", "slug": "cloudflare"}
+]
+```

@@ -42,7 +42,7 @@ func runStats(cmd *cobra.Command, args []string) error {
 	}
 
 	total := len(jobs)
-	var applied, skipped, maybe int
+	var unreviewed, applied, skipped, maybe int
 	var gotResponse, interviewing, rejected, offer, pending int
 
 	type sourceRow struct {
@@ -56,6 +56,10 @@ func runStats(cmd *cobra.Command, args []string) error {
 	wordFreq := map[string]int{}
 
 	for _, j := range jobs {
+		if j.Decision == models.DecisionUnreviewed {
+			unreviewed++
+		}
+
 		switch j.Decision {
 		case models.DecisionApply:
 			applied++
@@ -107,12 +111,14 @@ func runStats(cmd *cobra.Command, args []string) error {
 		}
 		return fmt.Sprintf("%d%%", n*100/d)
 	}
+	reviewed := total - unreviewed
 
 	fmt.Println("OVERVIEW")
 	fmt.Printf("  Total jobs logged:  %5d\n", total)
-	fmt.Printf("  Applied:            %5d  (%s)\n", applied, pct(applied, total))
-	fmt.Printf("  Skipped:            %5d  (%s)\n", skipped, pct(skipped, total))
-	fmt.Printf("  Maybe:              %5d  (%s)\n", maybe, pct(maybe, total))
+	fmt.Printf("  Unreviewed:         %5d\n", unreviewed)
+	fmt.Printf("  Applied:            %5d  (%s)\n", applied, pct(applied, reviewed))
+	fmt.Printf("  Skipped:            %5d  (%s)\n", skipped, pct(skipped, reviewed))
+	fmt.Printf("  Maybe:              %5d  (%s)\n", maybe, pct(maybe, reviewed))
 
 	fmt.Println("\nRESPONSE RATE (applied jobs only)")
 	fmt.Printf("  Got a response:  %3d / %d  (%s)\n", gotResponse, applied, pct(gotResponse, applied))

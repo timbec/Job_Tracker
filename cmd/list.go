@@ -26,7 +26,7 @@ var (
 func init() {
 	listCmd.Flags().StringVar(&listDecision, "decision", "", "Filter by decision (apply|skip|maybe)")
 	listCmd.Flags().StringVar(&listOutcome, "outcome", "", "Filter by outcome (pending|no_response|interviewing|rejected|offer)")
-	listCmd.Flags().StringVar(&listSource, "source", "", "Filter by source (Upwork|LinkedIn|Bandana|Direct|Other)")
+	listCmd.Flags().StringVar(&listSource, "source", "", "Filter by source (Upwork|LinkedIn|Bandana|Direct|Greenhouse|Lever|Ashby|HN|Other)")
 	listCmd.Flags().IntVar(&listLimit, "limit", 20, "Max rows to show")
 }
 

@@ -38,15 +38,24 @@ func runUpdate(cmd *cobra.Command, args []string) error {
 	}
 
 	scanner := bufio.NewScanner(os.Stdin)
+	scanner.Buffer(make([]byte, 64*1024), 1024*1024)
 
 	fmt.Printf("Current outcome: %s\n", job.Outcome)
-	newOutcome := prompt(scanner, "New outcome [pending/no_response/interviewing/rejected/offer]: ", true, func(s string) bool {
+	newOutcome, err := prompt(scanner, "New outcome [pending/no_response/interviewing/rejected/offer]: ", true, func(s string) bool {
 		return models.IsValidOutcome(s)
 	})
+	if err != nil {
+		return err
+	}
 
 	fmt.Printf("Current notes: %s\n", job.Notes)
 	fmt.Print("Append to notes (leave blank to skip): ")
-	scanner.Scan()
+	if !scanner.Scan() {
+		if err := scanner.Err(); err != nil {
+			return fmt.Errorf("read notes: %w", err)
+		}
+		return fmt.Errorf("read notes: unexpected end of input")
+	}
 	appendNotes := strings.TrimSpace(scanner.Text())
 
 	now := time.Now().Format("2006-01-02T15:04:05")

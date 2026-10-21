@@ -11,7 +11,7 @@ import (
 
 var searchCmd = &cobra.Command{
 	Use:   "search <term>",
-	Short: "Search jobs by title, company, or notes",
+	Short: "Search jobs by title, company, notes, or description",
 	Args:  cobra.ExactArgs(1),
 	RunE:  runSearch,
 }

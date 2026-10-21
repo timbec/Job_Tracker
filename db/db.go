@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"os"
+	"strings"
 
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -14,7 +15,11 @@ func Open() (*sql.DB, error) {
 		path = "./jobtracker.db"
 	}
 
-	database, err := sql.Open("sqlite3", path)
+	separator := "?"
+	if strings.Contains(path, "?") {
+		separator = "&"
+	}
+	database, err := sql.Open("sqlite3", path+separator+"_foreign_keys=on&_busy_timeout=5000")
 	if err != nil {
 		return nil, fmt.Errorf("open db: %w", err)
 	}
@@ -34,16 +39,44 @@ func migrate(db *sql.DB) error {
 			title           TEXT NOT NULL,
 			company         TEXT NOT NULL,
 			source          TEXT NOT NULL,
+			external_id     TEXT,
 			url             TEXT,
+			location        TEXT,
+			description     TEXT,
 			date_posted     TEXT,
 			date_seen       TEXT NOT NULL,
+			last_seen       TEXT NOT NULL,
 			decision        TEXT NOT NULL,
 			decision_reason TEXT,
 			outcome         TEXT DEFAULT 'pending',
 			notes           TEXT,
 			created_at      TEXT NOT NULL,
-			updated_at      TEXT NOT NULL
+			updated_at      TEXT NOT NULL,
+			UNIQUE (source, external_id)
 		)
+	`)
+	if err != nil {
+		return err
+	}
+
+	_, err = db.Exec(`
+		CREATE TABLE IF NOT EXISTS skills (
+			id       INTEGER PRIMARY KEY AUTOINCREMENT,
+			name     TEXT NOT NULL UNIQUE,
+			category TEXT
+		);
+
+		CREATE TABLE IF NOT EXISTS skill_aliases (
+			alias    TEXT PRIMARY KEY COLLATE NOCASE,
+			skill_id INTEGER NOT NULL REFERENCES skills(id)
+		);
+
+		CREATE TABLE IF NOT EXISTS job_skills (
+			job_id   INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+			skill_id INTEGER NOT NULL REFERENCES skills(id),
+			required INTEGER NOT NULL DEFAULT 1,
+			PRIMARY KEY (job_id, skill_id)
+		);
 	`)
 	return err
 }

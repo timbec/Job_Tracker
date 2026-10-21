@@ -1,0 +1,17 @@
+[
+  {"source": "Greenhouse", "slug": "stripe"},
+  {"source": "Greenhouse", "slug": "cloudflare"},
+  {"source": "Greenhouse", "slug": "figma"},
+  {"source": "Greenhouse", "slug": "datadog"},
+  {"source": "Greenhouse", "slug": "airtable"},
+  {"source": "Greenhouse", "slug": "duolingo"},
+  {"source": "Greenhouse", "slug": "brex"},
+  {"source": "Greenhouse", "slug": "gitlab"},
+  {"source": "Greenhouse", "slug": "robinhood"},
+  {"source": "Greenhouse", "slug": "discord"},
+  {"source": "Greenhouse", "slug": "reddit"},
+  {"source": "Greenhouse", "slug": "anthropic"},
+  {"source": "Greenhouse", "slug": "dropbox"},
+  {"source": "Greenhouse", "slug": "coinbase"},
+  {"source": "Greenhouse", "slug": "lyft"}
+]
