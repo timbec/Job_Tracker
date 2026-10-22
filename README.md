@@ -60,11 +60,23 @@ $ jt fetch
 $ jt fetch --workers 3
 ```
 
+**Extract skills from job descriptions:**
+```
+$ jt extract
+$ jt extract --all
+```
+
+`jt fetch` also extracts skills from newly added postings. The skill dictionary is
+loaded from `./skills.json` by default; set `JOBTRACKER_SKILLS` to use another
+dictionary file. Dictionary entries and aliases are synchronized on each
+extraction or fetch run.
+
 ## Config
 
 Set `JOBTRACKER_DB` to use a custom database path (default: `./jobtracker.db`).
 `sources.json` lists Greenhouse boards to fetch and is tracked in the repository.
 Set `JOBTRACKER_SOURCES` to use a different config file (default: `./sources.json`).
+Set `JOBTRACKER_SKILLS` to use a different skill dictionary (default: `./skills.json`).
 The included slugs were checked against Greenhouse's public jobs API.
 
 ```json

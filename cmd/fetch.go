@@ -14,6 +14,7 @@ import (
 	"github.com/timbec/jobtracker/db"
 	"github.com/timbec/jobtracker/fetch"
 	"github.com/timbec/jobtracker/models"
+	"github.com/timbec/jobtracker/skills"
 )
 
 type sourceConfig struct {
@@ -26,6 +27,7 @@ type fetchResult struct {
 	newJobs  int
 	seenJobs int
 	errors   []string
+	insertedIDs []int64
 }
 
 var (
@@ -63,6 +65,18 @@ func runFetch(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	defer database.Close()
+	dictionary, err := skills.LoadDictionary(skills.DictionaryPath())
+	if err != nil {
+		return err
+	}
+	dictionary, err = skills.SyncDictionary(database, dictionary)
+	if err != nil {
+		return err
+	}
+	matcher, err := skills.NewMatcher(dictionary)
+	if err != nil {
+		return fmt.Errorf("build skill matcher: %w", err)
+	}
 
 	client := &http.Client{Timeout: 30 * time.Second}
 	workerCount := fetchWorkers
@@ -99,9 +113,11 @@ func runFetch(cmd *cobra.Command, args []string) error {
 
 	newJobs, seenJobs, failedCompanies := 0, 0, 0
 	var errorLines []string
+	var insertedIDs []int64
 	for result := range results {
 		newJobs += result.newJobs
 		seenJobs += result.seenJobs
+		insertedIDs = append(insertedIDs, result.insertedIDs...)
 		if len(result.errors) > 0 {
 			failedCompanies++
 			for _, errText := range result.errors {
@@ -113,6 +129,11 @@ func runFetch(cmd *cobra.Command, args []string) error {
 	fmt.Printf("Fetched %d companies (%d failed)\n", len(sources)-failedCompanies, failedCompanies)
 	fmt.Printf("  New postings:      %d\n", newJobs)
 	fmt.Printf("  Already seen:      %d\n", seenJobs)
+	extracted, err := skills.ExtractJobs(database, matcher, insertedIDs)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("Skills extracted for %d postings\n", extracted)
 	if len(errorLines) > 0 {
 		fmt.Println("  Errors:")
 		for _, line := range errorLines {
@@ -180,6 +201,7 @@ func fetchCompany(database *sql.DB, client *http.Client, source sourceConfig) fe
 		}
 		if inserted {
 			result.newJobs++
+			result.insertedIDs = append(result.insertedIDs, job.ID)
 		} else {
 			result.seenJobs++
 		}
