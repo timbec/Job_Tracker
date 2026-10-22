@@ -70,13 +70,13 @@ func UpsertFetchedJob(db *sql.DB, j *models.Job) (bool, error) {
 		if err != nil {
 			return false, fmt.Errorf("check fetched job update: %w", err)
 		}
+		if updated == 0 {
+			return false, fmt.Errorf("fetched job %q from %s disappeared during upsert", j.ExternalID, j.Source)
+		}
 	} else {
 		j.ID, err = result.LastInsertId()
 		if err != nil {
 			return false, fmt.Errorf("get fetched job id: %w", err)
-		}
-		if updated == 0 {
-			return false, fmt.Errorf("fetched job %q from %s disappeared during upsert", j.ExternalID, j.Source)
 		}
 	}
 

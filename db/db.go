@@ -78,5 +78,17 @@ func migrate(db *sql.DB) error {
 			PRIMARY KEY (job_id, skill_id)
 		);
 	`)
+	if err != nil {
+		return err
+	}
+
+	_, err = db.Exec(`
+		CREATE TABLE IF NOT EXISTS job_skill_extractions (
+			job_id INTEGER PRIMARY KEY REFERENCES jobs(id) ON DELETE CASCADE
+		);
+
+		INSERT OR IGNORE INTO job_skill_extractions (job_id)
+		SELECT DISTINCT job_id FROM job_skills;
+	`)
 	return err
 }

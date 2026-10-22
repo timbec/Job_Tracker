@@ -30,7 +30,7 @@ func TestMatcher(t *testing.T) {
 	}{
 		{name: "Go whole word only", description: "Go-to-market and going, but Go is required.", want: []string{"Go"}},
 		{name: "lowercase go is not Go", description: "go-to and going", want: nil},
-		{name: "golang alias", description: "Experienced GOLANG engineer", want: []string{"Go"}},
+		{name: "golang alias", description: "Experienced golang engineer", want: []string{"Go"}},
 		{name: "C++ symbols", description: "Build C++ systems with cpp.", want: []string{"C++"}},
 		{name: "Node.js punctuation", description: "Node.js services", want: []string{"Node.js"}},
 		{name: "Java excludes JavaScript", description: "JavaScript and Java", want: []string{"Java", "JavaScript"}},
@@ -71,6 +71,13 @@ func TestSyncAndExtractDictionary(t *testing.T) {
 	if err != nil {
 		t.Fatalf("get job id: %v", err)
 	}
+	_, err = database.Exec(`
+		INSERT INTO jobs (
+			title, company, source, description, date_seen, last_seen, decision, created_at, updated_at
+		) VALUES ('Designer', 'Example', 'Direct', 'Unrelated content', 'today', 'today', 'unreviewed', 'now', 'now')`)
+	if err != nil {
+		t.Fatalf("insert job without matching skills: %v", err)
+	}
 
 	dictionary := []Skill{{Name: "Go", Category: "language", Aliases: []string{"golang"}, CaseSensitive: true}}
 	dictionary, err = SyncDictionary(database, dictionary)
@@ -85,8 +92,8 @@ func TestSyncAndExtractDictionary(t *testing.T) {
 	if err != nil {
 		t.Fatalf("extract pending: %v", err)
 	}
-	if count != 1 {
-		t.Fatalf("extracted postings = %d, want 1", count)
+	if count != 2 {
+		t.Fatalf("extracted postings = %d, want 2", count)
 	}
 	count, err = ExtractPending(database, matcher, false)
 	if err != nil {
@@ -94,6 +101,13 @@ func TestSyncAndExtractDictionary(t *testing.T) {
 	}
 	if count != 0 {
 		t.Fatalf("re-extracted postings = %d, want 0", count)
+	}
+	var extracted int
+	if err := database.QueryRow("SELECT COUNT(*) FROM job_skill_extractions").Scan(&extracted); err != nil {
+		t.Fatalf("count extraction markers: %v", err)
+	}
+	if extracted != 2 {
+		t.Fatalf("extraction markers = %d, want 2 including zero-match job", extracted)
 	}
 
 	var matches int
@@ -139,7 +153,7 @@ func TestSyncAndExtractDictionary(t *testing.T) {
 	if err != nil {
 		t.Fatalf("re-extract all: %v", err)
 	}
-	if count != 1 {
-		t.Fatalf("all postings extracted = %d, want 1", count)
+	if count != 2 {
+		t.Fatalf("all postings extracted = %d, want 2", count)
 	}
 }

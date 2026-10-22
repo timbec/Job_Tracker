@@ -27,4 +27,5 @@ func init() {
 	rootCmd.AddCommand(searchCmd)
 	rootCmd.AddCommand(fetchCmd)
 	rootCmd.AddCommand(extractCmd)
+	rootCmd.AddCommand(skillsCmd)
 }

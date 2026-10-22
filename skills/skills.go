@@ -26,7 +26,7 @@ type Matcher struct {
 }
 
 type compiledSkill struct {
-	skill   Skill
+	skill    Skill
 	patterns []*regexp.Regexp
 }
 
@@ -224,12 +224,18 @@ func ExtractPending(database *sql.DB, matcher *Matcher, all bool) (int, error) {
 		if _, err := tx.Exec("DELETE FROM job_skills"); err != nil {
 			return 0, fmt.Errorf("clear job skills: %w", err)
 		}
+		if _, err := tx.Exec("DELETE FROM job_skill_extractions"); err != nil {
+			return 0, fmt.Errorf("clear skill extraction markers: %w", err)
+		}
 	}
 
 	query := `SELECT id, description FROM jobs
 		WHERE description IS NOT NULL AND TRIM(description) != ''`
 	if !all {
-		query += ` AND NOT EXISTS (SELECT 1 FROM job_skills WHERE job_skills.job_id = jobs.id)`
+		query += ` AND NOT EXISTS (
+			SELECT 1 FROM job_skill_extractions
+			WHERE job_skill_extractions.job_id = jobs.id
+		)`
 	}
 	rows, err := tx.Query(query)
 	if err != nil {
@@ -311,6 +317,12 @@ func insertMatches(tx *sql.Tx, matcher *Matcher, jobs []jobDescription) (int, er
 				ON CONFLICT (job_id, skill_id) DO NOTHING`, job.id, match.ID); err != nil {
 				return 0, fmt.Errorf("insert skill %q for job %d: %w", match.Name, job.id, err)
 			}
+		}
+		if _, err := tx.Exec(
+			"INSERT INTO job_skill_extractions (job_id) VALUES (?) ON CONFLICT (job_id) DO NOTHING",
+			job.id,
+		); err != nil {
+			return 0, fmt.Errorf("mark job %d as extracted: %w", job.id, err)
 		}
 	}
 	return len(jobs), nil

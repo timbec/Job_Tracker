@@ -71,6 +71,17 @@ loaded from `./skills.json` by default; set `JOBTRACKER_SKILLS` to use another
 dictionary file. Dictionary entries and aliases are synchronized on each
 extraction or fetch run.
 
+**See common skills across extracted postings:**
+```
+$ jt skills --limit 15
+$ jt skills --category language --since 30d --source Greenhouse
+$ jt skills --company stripe --title backend --with Go
+```
+
+Skill statistics include only postings marked as processed by extraction.
+Source, date, company, title, and `--with` filters apply to postings before
+counting. `--category` limits which skills are displayed.
+
 ## Config
 
 Set `JOBTRACKER_DB` to use a custom database path (default: `./jobtracker.db`).
