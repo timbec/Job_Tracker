@@ -54,7 +54,7 @@ $ jt stats
 $ jt search "golang"
 ```
 
-**Fetch Greenhouse postings:**
+**Fetch job postings:**
 ```
 $ jt fetch
 $ jt fetch --workers 3
@@ -88,7 +88,8 @@ Set `JOBTRACKER_DB` to use a custom database path (default: `./jobtracker.db`).
 `sources.json` lists Greenhouse boards to fetch and is tracked in the repository.
 Set `JOBTRACKER_SOURCES` to use a different config file (default: `./sources.json`).
 Set `JOBTRACKER_SKILLS` to use a different skill dictionary (default: `./skills.json`).
-The included slugs were checked against Greenhouse's public jobs API.
+The included Greenhouse, Lever, and Ashby board slugs were checked against their
+public jobs APIs.
 
 ```json
 [

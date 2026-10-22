@@ -23,10 +23,10 @@ type sourceConfig struct {
 }
 
 type fetchResult struct {
-	slug     string
-	newJobs  int
-	seenJobs int
-	errors   []string
+	slug        string
+	newJobs     int
+	seenJobs    int
+	errors      []string
 	insertedIDs []int64
 }
 
@@ -155,7 +155,9 @@ func readSources(path string) ([]sourceConfig, error) {
 		return nil, fmt.Errorf("decode sources file %s: %w", path, err)
 	}
 	for i, source := range sources {
-		if source.Source != models.SourceGreenhouse {
+		if source.Source != models.SourceGreenhouse &&
+			source.Source != models.SourceLever &&
+			source.Source != models.SourceAshby {
 			return nil, fmt.Errorf("source %d in %s: unsupported source %q", i+1, path, source.Source)
 		}
 		if strings.TrimSpace(source.Slug) == "" {
@@ -168,7 +170,7 @@ func readSources(path string) ([]sourceConfig, error) {
 
 func fetchCompany(database *sql.DB, client *http.Client, source sourceConfig) fetchResult {
 	result := fetchResult{slug: source.Slug}
-	postings, err := fetch.FetchGreenhouse(client, source.Slug)
+	postings, err := fetchSource(client, source)
 	if err != nil {
 		result.errors = append(result.errors, err.Error())
 		return result
@@ -207,4 +209,17 @@ func fetchCompany(database *sql.DB, client *http.Client, source sourceConfig) fe
 		}
 	}
 	return result
+}
+
+func fetchSource(client *http.Client, source sourceConfig) ([]fetch.Posting, error) {
+	switch source.Source {
+	case models.SourceGreenhouse:
+		return fetch.FetchGreenhouse(client, source.Slug)
+	case models.SourceLever:
+		return fetch.FetchLever(client, source.Slug)
+	case models.SourceAshby:
+		return fetch.FetchAshby(client, source.Slug)
+	default:
+		return nil, fmt.Errorf("unsupported source %q", source.Source)
+	}
 }
